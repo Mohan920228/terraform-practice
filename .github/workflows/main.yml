@@ -1,0 +1,38 @@
+name: terraform s3 provision
+on:
+  push:
+    branches:
+      - main
+      - feature/*
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      content: read
+
+    env:
+      AWS_REGION: us-east-1
+    steps:
+      - name: git checkout
+        uses: actions/checkout@v4
+      
+      - name: configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-secret-key-id: ${{ secrets.AWS_ACCESS_KEY_ID}}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: env.AWS_REGION
+      - name: Terraform init
+        run: terraform init
+
+      - name: terraform validate
+        run: terraform validate
+
+      - name: terraform plan
+        run: terraform plan
+
+      - name: terraform apply 
+        run: terraform apply -auto-approve      
